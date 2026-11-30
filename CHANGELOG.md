@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.0.36
+
+- chore(deps): bump github.com/steadybit/action-kit/go/action_kit_test
+- chore(deps): bump github.com/steadybit/extension-kit
+- chore: remove invalid artifacthub.io/images annotation
+- ci: CLA check with a GitHub App token (#117)
+- ci: restart test environments without the deployer token (#120)
+- ci: stop passing unused secrets to the shared workflow (#119)
+
 ## v1.0.35
 
 - chore(deps): bump the steadybit group with 2 updates

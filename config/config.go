@@ -151,7 +151,7 @@ func (s *Specification) GetAccountIds(_ context.Context) ([]int64, error) {
 
 	if response.StatusCode != 200 {
 		log.Error().Int("code", response.StatusCode).Err(err).Msgf("Unexpected response %+v", string(responseBody))
-		return nil, errors.New("unexpected response code")
+		return nil, fmt.Errorf("unexpected response code %d: %s", response.StatusCode, strings.TrimSpace(string(responseBody)))
 	}
 
 	var result types.GraphQlResponse
@@ -201,7 +201,7 @@ func (s *Specification) GetWorkloads(_ context.Context, accountId int64) ([]type
 
 	if response.StatusCode != 200 {
 		log.Error().Int("code", response.StatusCode).Err(err).Msgf("Unexpected response %+v", string(responseBody))
-		return nil, errors.New("unexpected response code")
+		return nil, fmt.Errorf("unexpected response code %d: %s", response.StatusCode, strings.TrimSpace(string(responseBody)))
 	}
 
 	var result types.GraphQlResponse
@@ -238,7 +238,7 @@ func (s *Specification) GetWorkloadStatus(_ context.Context, workloadGuid string
 
 	if response.StatusCode != 200 {
 		log.Error().Int("code", response.StatusCode).Err(err).Str("workloadGuid", workloadGuid).Msgf("Unexpected response %+v", string(responseBody))
-		return nil, errors.New("unexpected response code")
+		return nil, fmt.Errorf("unexpected response code %d: %s", response.StatusCode, strings.TrimSpace(string(responseBody)))
 	}
 
 	var result types.GraphQlResponse
@@ -278,7 +278,7 @@ func (s *Specification) CreateMutingRule(_ context.Context, accountId int64, nam
 
 	if response.StatusCode != 200 {
 		log.Error().Int("code", response.StatusCode).Err(err).Msgf("Unexpected response %+v", string(responseBody))
-		return nil, errors.New("unexpected response code")
+		return nil, fmt.Errorf("unexpected response code %d: %s", response.StatusCode, strings.TrimSpace(string(responseBody)))
 	}
 
 	var result types.GraphQlResponse
@@ -315,7 +315,7 @@ func (s *Specification) DeleteMutingRule(_ context.Context, accountId int64, mut
 
 	if response.StatusCode != 200 {
 		log.Error().Int("code", response.StatusCode).Err(err).Msgf("Unexpected response %+v", string(responseBody))
-		return errors.New("unexpected response code")
+		return fmt.Errorf("unexpected response code %d: %s", response.StatusCode, strings.TrimSpace(string(responseBody)))
 	}
 
 	return nil
@@ -334,7 +334,7 @@ func (s *Specification) GetEntityTags(_ context.Context, guid string) (map[strin
 
 	if response.StatusCode != 200 {
 		log.Error().Int("code", response.StatusCode).Err(err).Msgf("Unexpected response %+v", string(responseBody))
-		return nil, errors.New("unexpected response code")
+		return nil, fmt.Errorf("unexpected response code %d: %s", response.StatusCode, strings.TrimSpace(string(responseBody)))
 	}
 
 	var result types.GraphQlResponse
@@ -383,7 +383,7 @@ func (s *Specification) GetIncidents(_ context.Context, incidentPriorityFilter [
 
 	if response.StatusCode != 200 {
 		log.Error().Int("code", response.StatusCode).Err(err).Msgf("Unexpected response %+v", string(responseBody))
-		return nil, errors.New("unexpected response code")
+		return nil, fmt.Errorf("unexpected response code %d: %s", response.StatusCode, strings.TrimSpace(string(responseBody)))
 	}
 
 	var result types.GraphQlResponse
@@ -432,7 +432,7 @@ func (s *Specification) PostEvent(_ context.Context, event *types.EventIngest, a
 
 	if response.StatusCode != 200 {
 		log.Error().Int("code", response.StatusCode).Err(err).Msgf("Unexpected response %+v", string(responseBody))
-		return errors.New("unexpected response code")
+		return fmt.Errorf("unexpected response code %d: %s", response.StatusCode, strings.TrimSpace(string(responseBody)))
 	}
 
 	return nil

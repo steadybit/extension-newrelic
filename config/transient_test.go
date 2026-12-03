@@ -50,6 +50,33 @@ func TestIsTransient_TransportError(t *testing.T) {
 	assert.True(t, IsTransient(err))
 }
 
+func TestGetEntityTags_DeletedEntityHasNoTags(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		body    string
+		wantErr bool
+	}{
+		{"deleted entity", `{"data":{"actor":{"entities":[]}}}`, false},
+		{"missing permission", `{"data":{"actor":{"entities":[]}},"errors":[{"message":"forbidden"}]}`, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+				_, _ = w.Write([]byte(tc.body))
+			}))
+			defer ts.Close()
+
+			s := &Specification{ApiBaseUrl: ts.URL, ApiKey: "key"}
+			tags, err := s.GetEntityTags(context.Background(), "guid")
+			if tc.wantErr {
+				require.Error(t, err)
+				return
+			}
+			require.NoError(t, err)
+			assert.Empty(t, tags)
+		})
+	}
+}
+
 func TestIsTransient_OtherErrors(t *testing.T) {
 	assert.False(t, IsTransient(errors.New("errors returned by the New Relic API: missing permission")))
 	assert.False(t, IsTransient(nil))

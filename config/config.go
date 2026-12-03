@@ -344,7 +344,8 @@ func (s *Specification) GetEntityTags(_ context.Context, guid string) (map[strin
 			log.Error().Err(err).Str("body", string(responseBody)).Msgf("Failed to parse body")
 			return nil, err
 		}
-		if errs := graphQlErrors(&result); errs != "" {
+		errs := graphQlErrors(&result)
+		if errs != "" {
 			log.Warn().Str("operation", "entityTags").Str("entityGuid", guid).Str("errors", errs).Msg("New Relic API returned errors.")
 		}
 
@@ -354,6 +355,13 @@ func (s *Specification) GetEntityTags(_ context.Context, guid string) (map[strin
 				tags[tag.Key] = tag.Values
 			}
 			return tags, err
+		}
+		// An entity that was deleted comes back as an empty list without errors. It has no tags, so it can't match a
+		// tag filter; failing here would fail every filtered check until its incident closes. With errors (e.g. a
+		// missing permission) the tags are unknown, so that stays an error.
+		if errs == "" && result.Data != nil && result.Data.Actor != nil && len(result.Data.Actor.Entities) == 0 {
+			log.Debug().Str("entityGuid", guid).Msg("Entity not found in New Relic, treating it as having no tags.")
+			return map[string][]string{}, nil
 		}
 		log.Error().Err(err).Msgf("Unexpected response body %+v", string(responseBody))
 		return nil, errors.New("unexpected response body")

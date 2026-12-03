@@ -125,6 +125,24 @@ func TestGetIncidentsFailsOnUnauthorized(t *testing.T) {
 	}
 }
 
+func TestGetIncidentsNon200IncludesStatusAndBody(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusForbidden)
+		_, _ = w.Write([]byte(`{"error":"invalid api key"}`))
+	}))
+	defer server.Close()
+
+	s := &Specification{ApiBaseUrl: server.URL, ApiKey: "test-key"}
+
+	_, err := s.GetIncidents(context.Background(), []string{"CRITICAL"}, 123)
+	if err == nil {
+		t.Fatal("expected an error")
+	}
+	if !strings.Contains(err.Error(), "403") || !strings.Contains(err.Error(), "invalid api key") {
+		t.Errorf("error does not carry status code and body: %v", err)
+	}
+}
+
 // An account without incidents legitimately answers with an empty list - still no error.
 func TestGetIncidentsEmptyWithoutErrors(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

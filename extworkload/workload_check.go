@@ -33,6 +33,9 @@ type WorkloadCheckState struct {
 	ExpectedStates     []string
 	ConditionCheckMode string
 	ObservedStates     map[string]bool
+	// LastApiError remembers the last transient API error (transport error, 429 or 5xx) tolerated in
+	// 'At least once' mode, so a check that never saw an expected state can name it.
+	LastApiError string
 }
 
 func NewWorkloadCheckAction() action_kit_sdk.Action[WorkloadCheckState] {
@@ -198,11 +201,25 @@ func WorkloadCheckStatus(ctx context.Context, state *WorkloadCheckState, api Wor
 	guid := state.Target.Attributes["new-relic.workload.guid"][0]
 	accountId := extutil.ToInt64(state.Target.Attributes["new-relic.workload.account"][0])
 	status, err := api.GetWorkloadStatus(ctx, guid, accountId)
+	completed := now.After(state.End)
 	if err != nil {
-		return nil, extension_kit.ToError("Failed to get workload status from New Relic.", err)
+		// A transient error is a poll without an observation where a later poll can still pass the check in
+		// 'At least once' mode. Anything else, like a 4xx (wrong API key) or any error in 'All the time' mode,
+		// fails the check at once.
+		if !config.IsTransient(err) || state.ConditionCheckMode != conditionCheckModeAtLeastOnce {
+			return nil, extension_kit.ToError("Failed to get workload status from New Relic.", err)
+		}
+		state.LastApiError = "Failed to get workload status from New Relic. " + err.Error()
+		var checkError *action_kit_api.ActionKitError
+		if completed && !observedExpectedState(state) {
+			checkError = new(action_kit_api.ActionKitError{
+				Title:  fmt.Sprintf("Expected state missing. Expected: %s, Observed: %s. Last API error: %s", strings.Join(state.ExpectedStates, ", "), keysToString(state.ObservedStates), state.LastApiError),
+				Status: extutil.Ptr(action_kit_api.Failed),
+			})
+		}
+		return &action_kit_api.StatusResult{Completed: completed, Error: checkError}, nil
 	}
 
-	completed := now.After(state.End)
 	var checkError *action_kit_api.ActionKitError
 	if state.ConditionCheckMode == conditionCheckModeAllTheTime {
 		if !slices.Contains(state.ExpectedStates, *status) {
@@ -213,20 +230,15 @@ func WorkloadCheckStatus(ctx context.Context, state *WorkloadCheckState, api Wor
 		}
 	} else if state.ConditionCheckMode == conditionCheckModeAtLeastOnce {
 		state.ObservedStates[*status] = true
-		if completed {
-			checkSuccess := false
-			for _, expectedState := range state.ExpectedStates {
-				if state.ObservedStates[expectedState] {
-					checkSuccess = true
-					break
-				}
+		if completed && !observedExpectedState(state) {
+			title := fmt.Sprintf("Expected state missing. Expected: %s, Observed: %s", strings.Join(state.ExpectedStates, ", "), keysToString(state.ObservedStates))
+			if state.LastApiError != "" {
+				title += ". Some polls failed, last API error: " + state.LastApiError
 			}
-			if !checkSuccess {
-				checkError = new(action_kit_api.ActionKitError{
-					Title:  fmt.Sprintf("Expected state missing. Expected: %s, Observed: %s", strings.Join(state.ExpectedStates, ", "), keysToString(state.ObservedStates)),
-					Status: extutil.Ptr(action_kit_api.Failed),
-				})
-			}
+			checkError = new(action_kit_api.ActionKitError{
+				Title:  title,
+				Status: extutil.Ptr(action_kit_api.Failed),
+			})
 		}
 	}
 
@@ -235,6 +247,15 @@ func WorkloadCheckStatus(ctx context.Context, state *WorkloadCheckState, api Wor
 		Error:     checkError,
 		Metrics:   createMetric(state.Target, status, now),
 	}, nil
+}
+
+func observedExpectedState(state *WorkloadCheckState) bool {
+	for _, expectedState := range state.ExpectedStates {
+		if state.ObservedStates[expectedState] {
+			return true
+		}
+	}
+	return false
 }
 
 func keysToString(m map[string]bool) string {

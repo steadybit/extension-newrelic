@@ -151,7 +151,7 @@ func (s *Specification) GetAccountIds(_ context.Context) ([]int64, error) {
 
 	if response.StatusCode != 200 {
 		log.Error().Int("code", response.StatusCode).Err(err).Msgf("Unexpected response %+v", string(responseBody))
-		return nil, fmt.Errorf("unexpected response code %d: %s", response.StatusCode, strings.TrimSpace(string(responseBody)))
+		return nil, &ResponseCodeError{StatusCode: response.StatusCode, Body: strings.TrimSpace(string(responseBody))}
 	}
 
 	var result types.GraphQlResponse
@@ -201,7 +201,7 @@ func (s *Specification) GetWorkloads(_ context.Context, accountId int64) ([]type
 
 	if response.StatusCode != 200 {
 		log.Error().Int("code", response.StatusCode).Err(err).Msgf("Unexpected response %+v", string(responseBody))
-		return nil, fmt.Errorf("unexpected response code %d: %s", response.StatusCode, strings.TrimSpace(string(responseBody)))
+		return nil, &ResponseCodeError{StatusCode: response.StatusCode, Body: strings.TrimSpace(string(responseBody))}
 	}
 
 	var result types.GraphQlResponse
@@ -238,7 +238,7 @@ func (s *Specification) GetWorkloadStatus(_ context.Context, workloadGuid string
 
 	if response.StatusCode != 200 {
 		log.Error().Int("code", response.StatusCode).Err(err).Str("workloadGuid", workloadGuid).Msgf("Unexpected response %+v", string(responseBody))
-		return nil, fmt.Errorf("unexpected response code %d: %s", response.StatusCode, strings.TrimSpace(string(responseBody)))
+		return nil, &ResponseCodeError{StatusCode: response.StatusCode, Body: strings.TrimSpace(string(responseBody))}
 	}
 
 	var result types.GraphQlResponse
@@ -278,7 +278,7 @@ func (s *Specification) CreateMutingRule(_ context.Context, accountId int64, nam
 
 	if response.StatusCode != 200 {
 		log.Error().Int("code", response.StatusCode).Err(err).Msgf("Unexpected response %+v", string(responseBody))
-		return nil, fmt.Errorf("unexpected response code %d: %s", response.StatusCode, strings.TrimSpace(string(responseBody)))
+		return nil, &ResponseCodeError{StatusCode: response.StatusCode, Body: strings.TrimSpace(string(responseBody))}
 	}
 
 	var result types.GraphQlResponse
@@ -315,7 +315,7 @@ func (s *Specification) DeleteMutingRule(_ context.Context, accountId int64, mut
 
 	if response.StatusCode != 200 {
 		log.Error().Int("code", response.StatusCode).Err(err).Msgf("Unexpected response %+v", string(responseBody))
-		return fmt.Errorf("unexpected response code %d: %s", response.StatusCode, strings.TrimSpace(string(responseBody)))
+		return &ResponseCodeError{StatusCode: response.StatusCode, Body: strings.TrimSpace(string(responseBody))}
 	}
 
 	return nil
@@ -334,7 +334,7 @@ func (s *Specification) GetEntityTags(_ context.Context, guid string) (map[strin
 
 	if response.StatusCode != 200 {
 		log.Error().Int("code", response.StatusCode).Err(err).Msgf("Unexpected response %+v", string(responseBody))
-		return nil, fmt.Errorf("unexpected response code %d: %s", response.StatusCode, strings.TrimSpace(string(responseBody)))
+		return nil, &ResponseCodeError{StatusCode: response.StatusCode, Body: strings.TrimSpace(string(responseBody))}
 	}
 
 	var result types.GraphQlResponse
@@ -383,7 +383,7 @@ func (s *Specification) GetIncidents(_ context.Context, incidentPriorityFilter [
 
 	if response.StatusCode != 200 {
 		log.Error().Int("code", response.StatusCode).Err(err).Msgf("Unexpected response %+v", string(responseBody))
-		return nil, fmt.Errorf("unexpected response code %d: %s", response.StatusCode, strings.TrimSpace(string(responseBody)))
+		return nil, &ResponseCodeError{StatusCode: response.StatusCode, Body: strings.TrimSpace(string(responseBody))}
 	}
 
 	var result types.GraphQlResponse
@@ -432,10 +432,39 @@ func (s *Specification) PostEvent(_ context.Context, event *types.EventIngest, a
 
 	if response.StatusCode != 200 {
 		log.Error().Int("code", response.StatusCode).Err(err).Msgf("Unexpected response %+v", string(responseBody))
-		return fmt.Errorf("unexpected response code %d: %s", response.StatusCode, strings.TrimSpace(string(responseBody)))
+		return &ResponseCodeError{StatusCode: response.StatusCode, Body: strings.TrimSpace(string(responseBody))}
 	}
 
 	return nil
+}
+
+// ResponseCodeError is a New Relic API response with a status code other than 200.
+type ResponseCodeError struct {
+	StatusCode int
+	Body       string
+}
+
+func (e *ResponseCodeError) Error() string {
+	return fmt.Sprintf("unexpected response code %d: %s", e.StatusCode, e.Body)
+}
+
+// transportError is a request that got no (complete) response: connection refused, timeout, reset.
+type transportError struct {
+	err error
+}
+
+func (e *transportError) Error() string { return e.err.Error() }
+func (e *transportError) Unwrap() error { return e.err }
+
+// IsTransient reports whether a request may succeed when repeated: a transport error, 429 or 5xx. A 4xx
+// (wrong API key or id), errors in the GraphQL response or an unexpected body won't.
+func IsTransient(err error) bool {
+	var te *transportError
+	if errors.As(err, &te) {
+		return true
+	}
+	var rce *ResponseCodeError
+	return errors.As(err, &rce) && (rce.StatusCode == http.StatusTooManyRequests || rce.StatusCode >= 500)
 }
 
 func (s *Specification) do(url string, method string, body []byte, apiKey string) ([]byte, *http.Response, error) {
@@ -459,7 +488,7 @@ func (s *Specification) do(url string, method string, body []byte, apiKey string
 	response, err := httpClient.Do(request)
 	if err != nil {
 		log.Error().Err(err).Msgf("Failed to execute request")
-		return nil, response, err
+		return nil, response, &transportError{err: err}
 	}
 	defer func(Body io.ReadCloser) {
 		err := Body.Close()
@@ -471,7 +500,7 @@ func (s *Specification) do(url string, method string, body []byte, apiKey string
 	responseBody, err := io.ReadAll(response.Body)
 	if err != nil {
 		log.Error().Err(err).Msgf("Failed to read body")
-		return nil, response, err
+		return nil, response, &transportError{err: err}
 	}
 
 	return responseBody, response, err

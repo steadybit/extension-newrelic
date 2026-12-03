@@ -247,7 +247,11 @@ func IncidentCheckStatus(ctx context.Context, state *IncidentCheckState, api Inc
 		filteredIncidents = incidents
 	} else {
 		for _, incident := range incidents {
-			if matchesEntityTagFilter(ctx, api, incident, state.EntityTagFilter) {
+			matches, err := matchesEntityTagFilter(ctx, api, incident, state.EntityTagFilter)
+			if err != nil {
+				return nil, err
+			}
+			if matches {
 				filteredIncidents = append(filteredIncidents, incident)
 			}
 		}
@@ -303,24 +307,24 @@ func IncidentCheckStatus(ctx context.Context, state *IncidentCheckState, api Inc
 	}, nil
 }
 
-func matchesEntityTagFilter(ctx context.Context, api IncidentsApi, incident types.Incident, filter map[string]string) bool {
+func matchesEntityTagFilter(ctx context.Context, api IncidentsApi, incident types.Incident, filter map[string]string) (bool, error) {
 	tags, err := api.GetEntityTags(ctx, incident.EntityGuids)
 	if err != nil {
-		log.Error().Str("entityGuid", incident.EntityGuids).Str("incident", incident.IncidentId).Err(err).Msg("Failed to get entity tags from New Relic - ignoring incident.")
-		return false
+		// Dropping the incident here would let the check pass although an incident exists.
+		return false, extension_kit.ToError(fmt.Sprintf("Failed to get entity tags from New Relic for entity %s of incident %s.", incident.EntityGuids, incident.IncidentId), err)
 	}
 
 	for key, value := range filter {
 		if _, ok := tags[key]; !ok {
 			log.Debug().Str("entityGuid", incident.EntityGuids).Str("incident", incident.IncidentId).Str("key", key).Msg("Entity does not have tag - ignoring incident.")
-			return false
+			return false, nil
 		}
 		if !slices.Contains(tags[key], value) {
 			log.Debug().Str("entityGuid", incident.EntityGuids).Str("incident", incident.IncidentId).Str("key", key).Str("value", value).Msg("Entity does not have tag value - ignoring incident.")
-			return false
+			return false, nil
 		}
 	}
-	return true
+	return true, nil
 }
 
 func toMetric(incident types.Incident, now time.Time) action_kit_api.Metric {

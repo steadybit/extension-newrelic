@@ -36,6 +36,9 @@ type IncidentCheckState struct {
 	Condition              string
 	ConditionCheckMode     string
 	ConditionCheckSuccess  bool
+	// LastApiError remembers the last transient API error (transport error, 429 or 5xx) tolerated in
+	// 'At least once' mode, so a check that never met its condition can name it.
+	LastApiError string
 }
 
 func NewIncidentCheckAction() action_kit_sdk.Action[IncidentCheckState] {
@@ -237,23 +240,27 @@ type IncidentsApi interface {
 
 func IncidentCheckStatus(ctx context.Context, state *IncidentCheckState, api IncidentsApi) (*action_kit_api.StatusResult, error) {
 	now := time.Now()
-	incidents, err := api.GetIncidents(ctx, state.IncidentPriorityFilter, state.AccountId)
-	if err != nil {
-		return nil, extension_kit.ToError("Failed to get incidents from New Relic.", err)
-	}
-
-	filteredIncidents := make([]types.Incident, 0)
-	if len(state.EntityTagFilter) == 0 {
-		filteredIncidents = incidents
-	} else {
-		for _, incident := range incidents {
-			if matchesEntityTagFilter(ctx, api, incident, state.EntityTagFilter) {
-				filteredIncidents = append(filteredIncidents, incident)
-			}
-		}
-	}
-
 	completed := now.After(state.End)
+	filteredIncidents, apiErr, transient := loadIncidents(ctx, state, api)
+	if apiErr != nil {
+		// A transient error is a poll without an observation where a later poll can still pass the check: in
+		// 'At least once' mode, or when only showing incidents. Anything else, like a 4xx (wrong API key) or
+		// any error in 'All the time' mode, fails the check at once.
+		hasCondition := state.Condition == conditionNoIncidents || state.Condition == conditionAtLeastOneIncident
+		if !transient || (hasCondition && state.ConditionCheckMode != conditionCheckModeAtLeastOnce) {
+			return nil, *apiErr
+		}
+		state.LastApiError = apiErrorText(apiErr)
+		var checkError *action_kit_api.ActionKitError
+		if completed && hasCondition && !state.ConditionCheckSuccess {
+			checkError = new(action_kit_api.ActionKitError{
+				Title:  fmt.Sprintf("Incident condition wasn't met at least once. Last API error: %s", state.LastApiError),
+				Status: extutil.Ptr(action_kit_api.Failed),
+			})
+		}
+		return &action_kit_api.StatusResult{Completed: completed, Error: checkError}, nil
+	}
+
 	var checkError *action_kit_api.ActionKitError
 	if state.ConditionCheckMode == conditionCheckModeAllTheTime {
 		if state.Condition == conditionNoIncidents && len(filteredIncidents) > 0 {
@@ -277,14 +284,18 @@ func IncidentCheckStatus(ctx context.Context, state *IncidentCheckState, api Inc
 			state.ConditionCheckSuccess = true
 		}
 		if completed && !state.ConditionCheckSuccess {
+			suffix := ""
+			if state.LastApiError != "" {
+				suffix = " Some polls failed, last API error: " + state.LastApiError
+			}
 			if state.Condition == conditionNoIncidents {
 				checkError = new(action_kit_api.ActionKitError{
-					Title:  "No incident expected, but incidents found.",
+					Title:  "No incident expected, but incidents found." + suffix,
 					Status: extutil.Ptr(action_kit_api.Failed),
 				})
 			} else if state.Condition == conditionAtLeastOneIncident {
 				checkError = new(action_kit_api.ActionKitError{
-					Title:  "At least one incident expected, but no incidents found.",
+					Title:  "At least one incident expected, but no incidents found." + suffix,
 					Status: extutil.Ptr(action_kit_api.Failed),
 				})
 			}
@@ -303,24 +314,54 @@ func IncidentCheckStatus(ctx context.Context, state *IncidentCheckState, api Inc
 	}, nil
 }
 
-func matchesEntityTagFilter(ctx context.Context, api IncidentsApi, incident types.Incident, filter map[string]string) bool {
+// loadIncidents returns the incidents matching the entity tag filter, or an error and whether it is transient
+// (see config.IsTransient).
+func loadIncidents(ctx context.Context, state *IncidentCheckState, api IncidentsApi) ([]types.Incident, *extension_kit.ExtensionError, bool) {
+	incidents, err := api.GetIncidents(ctx, state.IncidentPriorityFilter, state.AccountId)
+	if err != nil {
+		return nil, new(extension_kit.ToError("Failed to get incidents from New Relic.", err)), config.IsTransient(err)
+	}
+	if len(state.EntityTagFilter) == 0 {
+		return incidents, nil, false
+	}
+	filteredIncidents := make([]types.Incident, 0)
+	for _, incident := range incidents {
+		matches, err := matchesEntityTagFilter(ctx, api, incident, state.EntityTagFilter)
+		if err != nil {
+			// Dropping the incident here would let the check pass although an incident exists.
+			return nil, new(extension_kit.ToError(fmt.Sprintf("Failed to get entity tags from New Relic for entity %s of incident %s.", incident.EntityGuids, incident.IncidentId), err)), config.IsTransient(err)
+		}
+		if matches {
+			filteredIncidents = append(filteredIncidents, incident)
+		}
+	}
+	return filteredIncidents, nil, false
+}
+
+func apiErrorText(err *extension_kit.ExtensionError) string {
+	if err.Detail != nil {
+		return err.Title + " " + *err.Detail
+	}
+	return err.Title
+}
+
+func matchesEntityTagFilter(ctx context.Context, api IncidentsApi, incident types.Incident, filter map[string]string) (bool, error) {
 	tags, err := api.GetEntityTags(ctx, incident.EntityGuids)
 	if err != nil {
-		log.Error().Str("entityGuid", incident.EntityGuids).Str("incident", incident.IncidentId).Err(err).Msg("Failed to get entity tags from New Relic - ignoring incident.")
-		return false
+		return false, err
 	}
 
 	for key, value := range filter {
 		if _, ok := tags[key]; !ok {
 			log.Debug().Str("entityGuid", incident.EntityGuids).Str("incident", incident.IncidentId).Str("key", key).Msg("Entity does not have tag - ignoring incident.")
-			return false
+			return false, nil
 		}
 		if !slices.Contains(tags[key], value) {
 			log.Debug().Str("entityGuid", incident.EntityGuids).Str("incident", incident.IncidentId).Str("key", key).Str("value", value).Msg("Entity does not have tag value - ignoring incident.")
-			return false
+			return false, nil
 		}
 	}
-	return true
+	return true, nil
 }
 
 func toMetric(incident types.Incident, now time.Time) action_kit_api.Metric {

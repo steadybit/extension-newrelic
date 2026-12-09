@@ -1,4 +1,4 @@
-# New Relic Dashboard
+# New Relic dashboard
 
 The file `Steadybit.json` contains a dashboard definition for New Relic. It can be imported into your New Relic environment.
 

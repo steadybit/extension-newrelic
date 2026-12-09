@@ -49,7 +49,7 @@ func (m *WorkloadCheckAction) NewEmptyState() WorkloadCheckState {
 func (m *WorkloadCheckAction) Describe() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:          WorkloadCheckActionId,
-		Label:       "Workload Check",
+		Label:       "Workload check",
 		Description: "Checks the status of a workload.",
 		Version:     extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:        new(workloadCheckActionIcon),
@@ -58,7 +58,7 @@ func (m *WorkloadCheckAction) Describe() action_kit_api.ActionDescription {
 			QuantityRestriction: extutil.Ptr(action_kit_api.QuantityRestrictionAll),
 			SelectionTemplates: new([]action_kit_api.TargetSelectionTemplate{
 				{
-					Label: "workload name",
+					Label: "Workload name",
 					Query: "new-relic.workload.name=\"\"",
 				},
 			}),
@@ -79,7 +79,7 @@ func (m *WorkloadCheckAction) Describe() action_kit_api.ActionDescription {
 			},
 			{
 				Name:        "expectedStates",
-				Label:       "Expected States",
+				Label:       "Expected states",
 				Description: new("Which states are expected? If you select all states, the action will always succeed and just show the current state in a graph."),
 				Type:        action_kit_api.ActionParameterTypeStringArray,
 				Order:       new(3),
@@ -111,7 +111,7 @@ func (m *WorkloadCheckAction) Describe() action_kit_api.ActionDescription {
 			},
 			{
 				Name:         "conditionCheckMode",
-				Label:        "Condition Check Mode",
+				Label:        "Condition check mode",
 				Description:  new("Should the step succeed if the condition is met at least once or all the time?"),
 				Type:         action_kit_api.ActionParameterTypeString,
 				DefaultValue: new(conditionCheckModeAllTheTime),

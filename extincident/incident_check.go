@@ -52,7 +52,7 @@ func (m *IncidentCheckAction) NewEmptyState() IncidentCheckState {
 func (m *IncidentCheckAction) Describe() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:          IncidentCheckActionId,
-		Label:       "Incident Check",
+		Label:       "Incident check",
 		Description: "Checks for the existence of incidents in New Relic.",
 		Version:     extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:        new(incidentCheckActionIcon),
@@ -61,7 +61,7 @@ func (m *IncidentCheckAction) Describe() action_kit_api.ActionDescription {
 			QuantityRestriction: extutil.Ptr(action_kit_api.QuantityRestrictionAll),
 			SelectionTemplates: new([]action_kit_api.TargetSelectionTemplate{
 				{
-					Label: "account id",
+					Label: "Account ID",
 					Query: "new-relic.account.id=\"\"",
 				},
 			}),
@@ -82,7 +82,7 @@ func (m *IncidentCheckAction) Describe() action_kit_api.ActionDescription {
 			},
 			{
 				Name:        "incidentPriorityFilter",
-				Label:       "Incident Priority Filter",
+				Label:       "Incident priority filter",
 				Description: new("Filter incidents by priority."),
 				Type:        action_kit_api.ActionParameterTypeStringArray,
 				Order:       new(2),
@@ -109,8 +109,8 @@ func (m *IncidentCheckAction) Describe() action_kit_api.ActionDescription {
 			},
 			{
 				Name:        "entityTagFilter",
-				Label:       "Entity Tag Filter",
-				Description: new("Filter incidents by a list of required tags of their related entities"),
+				Label:       "Entity tag filter",
+				Description: new("Filter incidents by a list of required tags of their related entities."),
 				Type:        action_kit_api.ActionParameterTypeKeyValue,
 				Order:       new(3),
 				Required:    new(false),
@@ -140,7 +140,7 @@ func (m *IncidentCheckAction) Describe() action_kit_api.ActionDescription {
 			},
 			{
 				Name:         "conditionCheckMode",
-				Label:        "Condition Check Mode",
+				Label:        "Condition check mode",
 				Description:  new("Should the step succeed if the condition is met at least once or all the time?"),
 				Type:         action_kit_api.ActionParameterTypeString,
 				DefaultValue: new(conditionCheckModeAllTheTime),

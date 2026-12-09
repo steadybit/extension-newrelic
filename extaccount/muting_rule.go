@@ -43,7 +43,7 @@ func (m *CreateMutingRuleAction) NewEmptyState() CreateMutingRuleState {
 func (m *CreateMutingRuleAction) Describe() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:          CreateMutingRuleActionId,
-		Label:       "Create Muting Rule",
+		Label:       "Create muting rule",
 		Description: "Mute your alerts for a given duration.",
 		Version:     extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:        new(createMutingRuleIcon),
@@ -52,7 +52,7 @@ func (m *CreateMutingRuleAction) Describe() action_kit_api.ActionDescription {
 			QuantityRestriction: extutil.Ptr(action_kit_api.QuantityRestrictionAll),
 			SelectionTemplates: new([]action_kit_api.TargetSelectionTemplate{
 				{
-					Label: "account id",
+					Label: "Account ID",
 					Query: "new-relic.account.id=\"\"",
 				},
 			}),

@@ -43,7 +43,7 @@ func (m *CreateMutingRuleAction) NewEmptyState() CreateMutingRuleState {
 func (m *CreateMutingRuleAction) Describe() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:          CreateMutingRuleActionId,
-		Label:       "Create Muting Rule",
+		Label:       "Create muting rule",
 		Description: "Mute your alerts for a given duration.",
 		Version:     extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:        new(createMutingRuleIcon),
@@ -52,7 +52,7 @@ func (m *CreateMutingRuleAction) Describe() action_kit_api.ActionDescription {
 			QuantityRestriction: extutil.Ptr(action_kit_api.QuantityRestrictionAll),
 			SelectionTemplates: new([]action_kit_api.TargetSelectionTemplate{
 				{
-					Label: "account id",
+					Label: "Account ID",
 					Query: "new-relic.account.id=\"\"",
 				},
 			}),
@@ -106,14 +106,14 @@ func CreateMutingRuleStart(ctx context.Context, state *CreateMutingRuleState, ap
 
 	mutingRuleId, err := api.CreateMutingRule(ctx, state.AccountId, name, *state.ExecutionUri, state.End)
 	if err != nil {
-		return nil, extension_kit.ToError("Failed to create muting rule in New Relic.", err)
+		return nil, extension_kit.ToError("Failed to create muting rule in New Relic", err)
 	}
 
 	state.MutingRuleId = mutingRuleId
 
 	return &action_kit_api.StartResult{
 		Messages: &action_kit_api.Messages{
-			action_kit_api.Message{Level: extutil.Ptr(action_kit_api.Info), Message: fmt.Sprintf("Muting rule created. (id %s)", *state.MutingRuleId)},
+			action_kit_api.Message{Level: extutil.Ptr(action_kit_api.Info), Message: fmt.Sprintf("Muting rule created. (ID %s)", *state.MutingRuleId)},
 		},
 	}, nil
 }
@@ -125,11 +125,11 @@ func CreateMutingRuleStop(ctx context.Context, state *CreateMutingRuleState, api
 
 	err := api.DeleteMutingRule(ctx, state.AccountId, *state.MutingRuleId)
 	if err != nil {
-		return nil, extension_kit.ToError("Failed to delete muting rule in New Relic.", err)
+		return nil, extension_kit.ToError("Failed to delete muting rule in New Relic", err)
 	}
 	return &action_kit_api.StopResult{
 		Messages: &action_kit_api.Messages{
-			action_kit_api.Message{Level: extutil.Ptr(action_kit_api.Info), Message: fmt.Sprintf("Muting rule deleted. (id %s)", *state.MutingRuleId)},
+			action_kit_api.Message{Level: extutil.Ptr(action_kit_api.Info), Message: fmt.Sprintf("Muting rule deleted. (ID %s)", *state.MutingRuleId)},
 		},
 	}, nil
 }

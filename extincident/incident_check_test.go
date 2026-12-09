@@ -55,8 +55,8 @@ func TestIncidentCheck_TransientErrorToleratedAtLeastOnce(t *testing.T) {
 	assert.True(t, result.Completed)
 	require.NotNil(t, result.Error)
 	assert.Equal(t, action_kit_api.Failed, *result.Error.Status)
-	assert.Contains(t, result.Error.Title, "Last API error")
-	assert.Contains(t, result.Error.Title, "503")
+	assert.Contains(t, *result.Error.Detail, "Last API error")
+	assert.Contains(t, *result.Error.Detail, "503")
 }
 
 func TestIncidentCheck_TransientErrorThenSuccessPasses(t *testing.T) {

@@ -41,8 +41,8 @@ func (d *accountDiscovery) Describe() discovery_kit_api.DiscoveryDescription {
 func (d *accountDiscovery) DescribeTarget() discovery_kit_api.TargetDescription {
 	return discovery_kit_api.TargetDescription{
 		Id:       AccountTargetId,
-		Label:    discovery_kit_api.PluralLabel{One: "New Relic Account", Other: "New Relic Account"},
-		Category: new("monitoring"),
+		Label:    discovery_kit_api.PluralLabel{One: "New Relic account", Other: "New Relic accounts"},
+		Category: new("Monitoring"),
 		Version:  extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:     new(accountIcon),
 		Table: discovery_kit_api.Table{
@@ -64,8 +64,8 @@ func (d *accountDiscovery) DescribeAttributes() []discovery_kit_api.AttributeDes
 		{
 			Attribute: "new-relic.account.id",
 			Label: discovery_kit_api.PluralLabel{
-				One:   "New Relic Account ID",
-				Other: "New Relic Account IDs",
+				One:   "New Relic account ID",
+				Other: "New Relic account IDs",
 			},
 		},
 	}

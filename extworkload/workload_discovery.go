@@ -42,8 +42,8 @@ func (d *workloadDiscovery) Describe() discovery_kit_api.DiscoveryDescription {
 func (d *workloadDiscovery) DescribeTarget() discovery_kit_api.TargetDescription {
 	return discovery_kit_api.TargetDescription{
 		Id:       WorkloadTargetId,
-		Label:    discovery_kit_api.PluralLabel{One: "New Relic Workload", Other: "New Relic Workloads"},
-		Category: new("monitoring"),
+		Label:    discovery_kit_api.PluralLabel{One: "New Relic workload", Other: "New Relic workloads"},
+		Category: new("Monitoring"),
 		Version:  extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:     new(workloadIcon),
 		Table: discovery_kit_api.Table{
@@ -66,15 +66,15 @@ func (d *workloadDiscovery) DescribeAttributes() []discovery_kit_api.AttributeDe
 		{
 			Attribute: "new-relic.workload.name",
 			Label: discovery_kit_api.PluralLabel{
-				One:   "New Relic Workload Name",
-				Other: "New Relic Workload Names",
+				One:   "New Relic workload name",
+				Other: "New Relic workload names",
 			},
 		},
 		{
 			Attribute: "new-relic.workload.account",
 			Label: discovery_kit_api.PluralLabel{
-				One:   "New Relic Workload Account",
-				Other: "New Relic Workload Accounts",
+				One:   "New Relic workload account",
+				Other: "New Relic workload accounts",
 			},
 		},
 	}

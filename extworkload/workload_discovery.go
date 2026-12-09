@@ -43,7 +43,7 @@ func (d *workloadDiscovery) DescribeTarget() discovery_kit_api.TargetDescription
 	return discovery_kit_api.TargetDescription{
 		Id:       WorkloadTargetId,
 		Label:    discovery_kit_api.PluralLabel{One: "New Relic workload", Other: "New Relic workloads"},
-		Category: new("monitoring"),
+		Category: new("Monitoring"),
 		Version:  extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:     new(workloadIcon),
 		Table: discovery_kit_api.Table{

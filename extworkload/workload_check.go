@@ -234,7 +234,7 @@ func WorkloadCheckStatus(ctx context.Context, state *WorkloadCheckState, api Wor
 		if completed && !observedExpectedState(state) {
 			detail := fmt.Sprintf("Expected: %s, observed: %s.", strings.Join(state.ExpectedStates, ", "), keysToString(state.ObservedStates))
 			if state.LastApiError != "" {
-				detail += ". Some polls failed, last API error: " + state.LastApiError
+				detail += " Some polls failed, last API error: " + state.LastApiError
 			}
 			checkError = new(action_kit_api.ActionKitError{
 				Title:  "Expected state missing",

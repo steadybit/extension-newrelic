@@ -132,7 +132,7 @@ func (m *WorkloadCheckAction) Describe() action_kit_api.ActionDescription {
 		Widgets: new([]action_kit_api.Widget{
 			action_kit_api.StateOverTimeWidget{
 				Type:  action_kit_api.ComSteadybitWidgetStateOverTime,
-				Title: "New Relic Workload State",
+				Title: "New Relic workload state",
 				Identity: action_kit_api.StateOverTimeWidgetIdentityConfig{
 					From: "newrelic.workload-id",
 				},
@@ -207,13 +207,14 @@ func WorkloadCheckStatus(ctx context.Context, state *WorkloadCheckState, api Wor
 		// 'At least once' mode. Anything else, like a 4xx (wrong API key) or any error in 'All the time' mode,
 		// fails the check at once.
 		if !config.IsTransient(err) || state.ConditionCheckMode != conditionCheckModeAtLeastOnce {
-			return nil, extension_kit.ToError("Failed to get workload status from New Relic.", err)
+			return nil, extension_kit.ToError("Failed to get workload status from New Relic", err)
 		}
 		state.LastApiError = "Failed to get workload status from New Relic. " + err.Error()
 		var checkError *action_kit_api.ActionKitError
 		if completed && !observedExpectedState(state) {
 			checkError = new(action_kit_api.ActionKitError{
-				Title:  fmt.Sprintf("Expected state missing. Expected: %s, Observed: %s. Last API error: %s", strings.Join(state.ExpectedStates, ", "), keysToString(state.ObservedStates), state.LastApiError),
+				Title:  "Expected state missing",
+				Detail: new(fmt.Sprintf("Expected: %s, observed: %s. Last API error: %s", strings.Join(state.ExpectedStates, ", "), keysToString(state.ObservedStates), state.LastApiError)),
 				Status: extutil.Ptr(action_kit_api.Failed),
 			})
 		}
@@ -231,12 +232,13 @@ func WorkloadCheckStatus(ctx context.Context, state *WorkloadCheckState, api Wor
 	} else if state.ConditionCheckMode == conditionCheckModeAtLeastOnce {
 		state.ObservedStates[*status] = true
 		if completed && !observedExpectedState(state) {
-			title := fmt.Sprintf("Expected state missing. Expected: %s, Observed: %s", strings.Join(state.ExpectedStates, ", "), keysToString(state.ObservedStates))
+			detail := fmt.Sprintf("Expected: %s, observed: %s", strings.Join(state.ExpectedStates, ", "), keysToString(state.ObservedStates))
 			if state.LastApiError != "" {
-				title += ". Some polls failed, last API error: " + state.LastApiError
+				detail += ". Some polls failed, last API error: " + state.LastApiError
 			}
 			checkError = new(action_kit_api.ActionKitError{
-				Title:  title,
+				Title:  "Expected state missing",
+				Detail: &detail,
 				Status: extutil.Ptr(action_kit_api.Failed),
 			})
 		}

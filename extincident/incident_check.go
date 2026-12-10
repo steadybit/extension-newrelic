@@ -140,7 +140,7 @@ func (m *IncidentCheckAction) Describe() action_kit_api.ActionDescription {
 			},
 			{
 				Name:         "conditionCheckMode",
-				Label:        "Condition check mode",
+				Label:        "Check mode",
 				Description:  new("Should the step succeed if the condition is met at least once or all the time?"),
 				Type:         action_kit_api.ActionParameterTypeString,
 				DefaultValue: new(conditionCheckModeAllTheTime),

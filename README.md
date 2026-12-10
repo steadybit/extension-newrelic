@@ -10,9 +10,9 @@ Learn about the capabilities of this extension in our [Reliability Hub](https://
 
 | Environment Variable                                  | Helm value                             | Meaning                                                                                                                            | Required | Default |
 |-------------------------------------------------------|----------------------------------------|------------------------------------------------------------------------------------------------------------------------------------|----------|---------|
-| `STEADYBIT_EXTENSION_API_BASE_URL`                    | `newrelic.apiBaseUrl`                  | The New Relic API Base Url, like 'https://api.newrelic.com' or 'https://api.eu.newrelic.com'                                       | yes      |         |
+| `STEADYBIT_EXTENSION_API_BASE_URL`                    | `newrelic.apiBaseUrl`                  | The New Relic API Base Url, like "https://api.newrelic.com" or "https://api.eu.newrelic.com"                                       | yes      |         |
 | `STEADYBIT_EXTENSION_API_KEY`                         | `newrelic.apiKey`                      | The New Relic [API Key](https://docs.newrelic.com/docs/apis/intro-apis/new-relic-api-keys/), Type: USER                            | yes      |         |
-| `STEADYBIT_EXTENSION_INSIGHTS_COLLECTOR_API_BASE_URL` | `newrelic.insightsCollectorApiBaseUrl` | The New Relic Ingest API Base Url, like 'https://insights-collector.newrelic.com' or 'https://insights-collector.eu01.nr-data.net' | yes      |         |
+| `STEADYBIT_EXTENSION_INSIGHTS_COLLECTOR_API_BASE_URL` | `newrelic.insightsCollectorApiBaseUrl` | The New Relic Ingest API Base Url, like "https://insights-collector.newrelic.com" or "https://insights-collector.eu01.nr-data.net" | yes      |         |
 | `STEADYBIT_EXTENSION_INSIGHTS_COLLECTOR_API_KEY`      | `newrelic.insightsCollectorApiKey`     | The New Relic [Ingest API Key](https://docs.newrelic.com/docs/apis/intro-apis/new-relic-api-keys/), Type: INGEST - LICENSE         | yes      |         |
 
 Beyond the settings above, this extension supports the configuration common to all Steadybit
@@ -74,7 +74,7 @@ helm upgrade steadybit-extension-newrelic \
 
 ### Linux package
 
-Please use
+Use
 our [agent-linux.sh script](https://docs.steadybit.com/install-and-configure/install-agent/install-on-linux-hosts)
 to install the extension on your Linux machine. The script will download the latest version of the extension and install
 it using the package manager.
@@ -83,7 +83,7 @@ After installing, configure the extension by editing `/etc/steadybit/extension-n
 
 ## Extension registration
 
-Make sure that the extension is registered with the agent. In most cases this is done automatically. Please refer to
+Make sure that the extension is registered with the agent. In most cases this is done automatically. See
 the [documentation](https://docs.steadybit.com/install-and-configure/install-agent/extension-registration) for more
 information about extension registration and how to verify.
 

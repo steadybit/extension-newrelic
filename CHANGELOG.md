@@ -3,6 +3,9 @@
 ## Unreleased
 
 - Load the Steadybit logo in the dashboard from hub.steadybit.com instead of downloads.steadybit.com
+- fix: the workload check's "Check mode" description asks whether the expected state is observed at least once or all the time
+- fix: texts quote values and labels with double quotes instead of single quotes
+- fix: the check mode parameter is called "Check mode", like in the other checks
 - fix: sentence case for all user-visible labels, following the [wording guide](https://github.com/steadybit/extension-kit/blob/main/docs/wording.md)
 
 ## v1.0.37

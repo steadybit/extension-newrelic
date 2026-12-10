@@ -3,11 +3,11 @@
 # Declare variables to be passed into your templates.
 
 newrelic:
-  # newrelic.apiBaseUrl -- The API base url for the New Relic API, like 'https://api.newrelic.com' or 'https://api.eu.newrelic.com'
+  # newrelic.apiBaseUrl -- The API base url for the New Relic API, like "https://api.newrelic.com" or "https://api.eu.newrelic.com"
   apiBaseUrl: ""
   # newrelic.apiKey -- The New Relic API Key
   apiKey: ""
-  # newrelic.insightsCollectorApiBaseUrl -- The New Relic Insights Base Url, like 'https://insights-collector.newrelic.com' or 'https://insights-collector.eu01.nr-data.net'
+  # newrelic.insightsCollectorApiBaseUrl -- The New Relic Insights Base Url, like "https://insights-collector.newrelic.com" or "https://insights-collector.eu01.nr-data.net"
   insightsCollectorApiBaseUrl: ""
   # newrelic.insightsCollectorApiKey -- The New Relic API Key of type "INGEST - LICENSE"
   insightsCollectorApiKey: ""

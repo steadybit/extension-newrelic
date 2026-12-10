@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Load the Steadybit logo in the dashboard from hub.steadybit.com instead of downloads.steadybit.com
 - fix: sentence case for all user-visible labels, following the [wording guide](https://github.com/steadybit/extension-kit/blob/main/docs/wording.md)
 
 ## v1.0.37

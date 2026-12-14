@@ -2,7 +2,9 @@
 
 ## Unreleased
 
-- Load the Steadybit logo in the dashboard from hub.steadybit.com instead of downloads.steadybit.com
+- fix: the incident check with an entity tag filter fails when the tags of an incident's entity can't be fetched, instead of ignoring the incident and passing; incidents of deleted entities count as having no tags
+- fix: in "At least once" mode (and incident checks without a condition) the incident and workload checks skip polls that fail with a connection error, HTTP 429 or 5xx instead of failing at once; if the condition is never met, the check fails at the end and its detail names the last API error
+- fix: the dashboard loads the Steadybit logo from hub.steadybit.com instead of downloads.steadybit.com
 - fix: the workload check's "Check mode" description asks whether the expected state is observed at least once or all the time
 - fix: texts quote values and labels with double quotes instead of single quotes
 - fix: the check mode parameter is called "Check mode", like in the other checks

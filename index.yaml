@@ -9,6 +9,32 @@ entries:
           url: https://hub.steadybit.com
     apiVersion: v2
     appVersion: v1.0.40
+    created: "2026-12-28T15:55:48.228543084Z"
+    dependencies:
+    - name: extensionlib
+      repository: https://steadybit.github.io/helm-charts
+      version: ^1.7.0
+    description: Steadybit newrelic extension Helm chart for Kubernetes.
+    digest: f1bc6561aa15945f0c2bf4b8c7267221d389c466b2e268039d4ef95ad1aef7e3
+    home: https://www.steadybit.com/
+    icon: https://steadybit-website-assets.s3.amazonaws.com/logo-symbol-transparent.png
+    maintainers:
+    - email: daniel.reuter@steadybit.com
+      name: reuda
+    name: steadybit-extension-newrelic
+    sources:
+    - https://github.com/steadybit/extension-newrelic
+    urls:
+    - https://github.com/steadybit/extension-newrelic/releases/download/steadybit-extension-newrelic-1.1.49/steadybit-extension-newrelic-1.1.49.tgz
+    version: 1.1.49
+  - annotations:
+      artifacthub.io/links: |-
+        - name: Steadybit website
+          url: https://www.steadybit.com
+        - name: Steadybit reliability hub
+          url: https://hub.steadybit.com
+    apiVersion: v2
+    appVersion: v1.0.40
     created: "2026-12-28T06:25:04.534965893Z"
     dependencies:
     - name: extensionlib
@@ -1459,4 +1485,4 @@ entries:
     urls:
     - https://github.com/steadybit/extension-newrelic/releases/download/steadybit-extension-newrelic-1.0.0/steadybit-extension-newrelic-1.0.0.tgz
     version: 1.0.0
-generated: "2026-12-28T06:25:04.535183109Z"
+generated: "2026-12-28T15:55:48.228712139Z"
